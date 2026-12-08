@@ -135,6 +135,18 @@ test('named arguments with switch cases and instanceof', function () {
     expect($f1)->toBeCode($e1);
 });
 
+test('named arguments named after keywords', function () {
+    $f1 = function ($call) {
+        return $call(RegularClass::C, new: true, instanceof: 1, use: RegularClass::C, insteadof: 3);
+    };
+
+    $e1 = 'function ($call) {
+        return $call(\Tests\Fixtures\RegularClass::C, new: true, instanceof: 1, use: \Tests\Fixtures\RegularClass::C, insteadof: 3);
+    }';
+
+    expect($f1)->toBeCode($e1);
+});
+
 test('multiple named arguments within nested closures', function () {
     $f1 = function () {
         $fn = fn ($namedArgument, $namedArgumentB) => (
