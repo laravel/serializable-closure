@@ -564,6 +564,10 @@ class ReflectionClosure extends ReflectionFunction
                             $code .= $token[1];
                             $state = 'anonymous';
                             break;
+                        case ':':
+                            $code .= ':';
+                            $state = $lastState;
+                            break;
                         case '(':
                             if ($context === 'instanceof') {
                                 $code .= '(';
