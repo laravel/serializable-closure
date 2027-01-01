@@ -2,6 +2,13 @@
 
 use Laravel\SerializableClosure\SerializableClosure;
 
+test('an arrow function returned by another arrow function on the same line', function () {
+    $makePath = static fn (string $prefix) => static fn (int $id) => $prefix.$id;
+
+    expect(s($makePath)('orders/')(42))->toBe('orders/42');
+    expect(s($makePath('orders/'))(42))->toBe('orders/42');
+})->with('serializers');
+
 test('multiple closures on same line with different arguments', function () {
     $c1 = fn ($a) => $a;
     $c2 = fn ($b) => $b; // @phpstan-ignore-line
