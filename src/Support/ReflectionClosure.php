@@ -136,6 +136,7 @@ class ReflectionClosure extends ReflectionFunction
                         $state = $token[0] === T_FUNCTION ? 'function' : 'static';
                     } elseif ($token[0] === T_FN) {
                         $isShortClosure = true;
+                        $arrowStart = $i;
                         $code .= $token[1];
                         $state = 'closure_args';
                     } elseif ($token[0] === T_PUBLIC || $token[0] === T_PROTECTED || $token[0] === T_PRIVATE) {
@@ -151,6 +152,7 @@ class ReflectionClosure extends ReflectionFunction
                         }
                     } elseif ($token[0] === T_FN) {
                         $isShortClosure = true;
+                        $arrowStart = $i;
                         $code .= $token[1];
                         $state = 'closure_args';
                     } else {
@@ -183,6 +185,7 @@ class ReflectionClosure extends ReflectionFunction
                         $state = $token[0] === T_FUNCTION ? 'function' : 'static';
                     } elseif ($token[0] === T_FN) {
                         $isShortClosure = true;
+                        $arrowStart = $i;
                         $code .= $token[1];
                         $state = 'closure_args';
                     }
@@ -320,6 +323,27 @@ class ReflectionClosure extends ReflectionFunction
                     }
                     break;
                 case 'closure':
+                    if ($isShortClosure && $open === 0 && $token[0] === T_FN) {
+                        $parameters = [];
+                        for ($arrow = $arrowStart + 1; $arrow < $i && $tokens[$arrow][0] !== T_DOUBLE_ARROW; $arrow++) {
+                            if ($tokens[$arrow][0] === T_VARIABLE) {
+                                $parameters[] = substr($tokens[$arrow][1], 1);
+                            }
+                        }
+
+                        $next = $arrow + 1;
+                        while ($next < $i && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_STATIC], true)) {
+                            $next++;
+                        }
+
+                        if ($next === $i && $parameters !== array_column($this->getParameters(), 'name')) {
+                            $code = '';
+                            $state = 'start';
+                            $i = $arrow;
+                            break;
+                        }
+                    }
+
                     switch ($token[0]) {
                         case T_CURLY_OPEN:
                         case T_DOLLAR_OPEN_CURLY_BRACES:
